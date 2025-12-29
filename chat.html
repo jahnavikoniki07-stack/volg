@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Games Loop — Single File</title>
+<style>
+/* ------------------------ Stylish Colorful UI ------------------------ */
+:root{
+  --bg1: linear-gradient(135deg,#0f1724 0%, #082033 100%);
+  --card: rgba(255,255,255,0.04);
+  --glass: rgba(255,255,255,0.03);
+  --accent: #7ef9a3;
+  --accent-2: #7cc1ff;
+  --muted: #9fb0bd;
+  --soft: #10232b;
+  --glass-2: rgba(255,255,255,0.02);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  min-height:100%;
+  background:var(--bg1);
+  color:#eaf6f3;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  display:flex; flex-direction:column;
+}
+
+/* header */
+.header{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 20px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  box-shadow:0 6px 18px rgba(2,6,23,0.6);
+}
+.brand{display:flex; align-items:center; gap:12px;}
+.logo-wrap{width:48px;height:48px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#123 0%, #145 100%);}
+.brand h1{margin:0;font-size:18px;letter-spacing:0.4px;color:var(--accent)}
+.nav{display:flex;gap:12px}
+.nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600}
+.nav a.active{background:linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02)); color:#fff;box-shadow:0 6px 16px rgba(2,6,23,0.5)}
+
+/* hero */
+.hero{
+  display:flex;gap:20px;align-items:center;padding:36px 28px;
+}
+.hero-left{flex:1}
+.hero h2{font-size:28px;margin:0 0 8px;line-height:1.05; color:#fff}
+.hero p{margin:0;color:var(--muted)}
+.hero-cta{margin-top:16px}
+.btn{
+  display:inline-block;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#012;font-weight:800;text-decoration:none;cursor:pointer;box-shadow:0 10px 30px rgba(124,193,255,0.08)
+}
+
+/* page layout */
+.container{padding:18px 28px;flex:1;overflow:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+
+/* game card */
+.card{
+  background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.02);
+  box-shadow:0 8px 24px rgba(2,6,23,0.4);
+  display:flex;flex-direction:column;gap:10px;
+}
+.card .title{display:flex;align-items:center;gap:12px}
+.icon{
+  width:54px;height:54px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border:1px solid rgba(255,255,255,0.03);
+}
+.card .muted{color:var(--muted);font-size:13px}
+
+/* scoreboard & actions */
+.score{font-weight:800;color:var(--accent)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.action-btn{padding:8px 10px;border-radius:10px;border:none;background:transparent;color:var(--accent-2);cursor:pointer;font-weight:700}
+.play-btn{background:linear-gradient(90deg,#ffdd55,#ff8a5b);color:#061; border:none;padding:8px 12px;border-radius:10px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(255,138,91,0.12)}
+
+/* pages (sections) */
+.section{display:none}
+.section.active{display:block}
+
+/* sub-pages */
+.game-page{display:grid;grid-template-columns:1fr 360px;gap:18px}
+@media (max-width:980px){ .game-page{grid-template-columns:1fr} .hero{flex-direction:column} }
+
+/* right column for info, scoreboard */
+.side{
+  background:var(--glass);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.02)
+}
+
+/* tictactoe */
+.ttt-board{display:grid;grid-template-columns:repeat(3,88px);gap:10px;justify-content:center}
+.ttt-cell{width:88px;height:88px;background:linear-gradient(180deg,#041829,#062b38);display:flex;align-items:center;justify-content:center;font-size:36px;border-radius:8px;cursor:pointer;color:#fff;user-select:none}
+@media (max-width:480px){ .ttt-cell{width:64px;height:64px;font-size:28px} .ttt-board{gap:8px} }
+
+/* puzzle grid */
+.puz-grid{display:grid;grid-template-columns:repeat(3,88px);gap:10px;justify-content:center}
+.puz-cell{width:88px;height:88px;border-radius:10px;display:grid;place-items:center;font-weight:800;background:linear-gradient(180deg,#0b6,#07c);color:#012}
+.puz-empty{background:linear-gradient(180deg,#021218,#051a21)}
+
+/* snake canvas */
+#snake-canvas{background:linear-gradient(180deg,#021726,#01202a);border-radius:8px}
+
+/* pseudocode */
+.pcode{background:linear-gradient(180deg,#04161a,#062228);padding:12px;border-radius:8px;white-space:pre-wrap;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace}
+
+/* history */
+.history-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.history-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:10px}
+.small{font-size:13px;color:var(--muted)}
+
+/* footer */
+.footer{padding:12px 20px;text-align:center;color:var(--muted);font-size:13px}
+
+/* small helpers */
+.row{display:flex;gap:8px;align-items:center}
+.center{display:grid;place-items:center}
+.hidden{display:none}
+</style>
+</head>
+<body>
+  <!-- header -->
+  <header class="header">
+    <div class="brand">
+      <div class="logo-wrap" aria-hidden>
+        <!-- simple loop logo SVG -->
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#7ef9a3"/><stop offset="1" stop-color="#7cc1ff"/></linearGradient></defs>
+          <path d="M4 12a8 8 0 1 1 8 8" stroke="url(#g1)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 4v4h4" stroke="url(#g1)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Games Loop</h1>
+        <div class="small">Play vs AI • Local & simulated online</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Main navigation">
+      <a id="nav-home" class="active">Home</a>
+      <a id="nav-online">Online</a>
+      <a id="nav-history">Wins & Losses</a>
+    </nav>
+  </header>
+
+  <!-- main container -->
+  <main class="container">
+    <!-- HOME / HERO -->
+    <section id="home" class="section active">
+      <div class="hero">
+        <div class="hero-left">
+          <h2>Games Loop — Play 4 Pro Mini-Games</h2>
+          <p>Colorful, compact and fast — each game supports a user vs AI match, records wins & losses (local or online), and gives per-match history.</p>
+          <div class="hero-cta">
+            <button class="btn" id="btn-play-all">Start Playing</button>
+          </div>
+        </div>
+        <div class="hero-right center">
+          <!-- showcase -->
+          <svg width="220" height="120" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+            <defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#7ef9a3"/><stop offset="1" stop-color="#7cc1ff"/></linearGradient></defs>
+            <rect x="6" y="6" rx="12" width="208" height="108" fill="rgba(255,255,255,0.02)"/>
+            <circle cx="50" cy="60" r="20" fill="url(#hg)"/>
+            <rect x="90" y="35" rx="8" width="96" height="50" fill="#0b2736"/>
+          </svg>
+        </div>
+      </div>
+
+      <section>
+        <h3 style="margin-bottom:10px">Featured Games</h3>
+        <div class="grid">
+          <!-- SNAKE -->
+          <div class="card">
+            <div class="title">
+              <div class="icon">
+                <!-- snake icon -->
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><path d="M3 12c2-3 5-5 9-5s7 2 9 5" stroke="#7ef9a3" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <div style="font-weight:800">Snake</div>
+                <div class="small">Classic snake with a moving AI dot (opponent)</div>
+              </div>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <div class="score" id="home-snake-score">You:0 — AI:0</div>
+            </div>
+            <div style="margin-top:10px" class="actions">
+              <button class="play-btn" data-target="snake">Play Now</button>
+              <button class="action-btn" data-online="snake">Play Online</button>
+            </div>
+          </div>
+
+          <!-- PSEUDOCODE -->
+          <div class="card">
+            <div class="title">
+              <div class="icon">
+                <!-- code icon -->
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><path d="M8 9l-3 3 3 3" stroke="#7cc1ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 9l3 3-3 3" stroke="#7ef9a3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <div style="font-weight:800">Pseudocode Quiz</div>
+                <div class="small">Short pseudocode snippets — pick output. AI answers too.</div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="score" id="home-pcode-score">You:0 — AI:0</div>
+            </div>
+            <div style="margin-top:10px" class="actions">
+              <button class="play-btn" data-target="pseudocode">Play Now</button>
+              <button class="action-btn" data-online="pseudocode">Play Online</button>
+            </div>
+          </div>
+
+          <!-- TIC TAC TOE -->
+          <div class="card">
+            <div class="title">
+              <div class="icon">
+                <!-- tic icon -->
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 5l14 14" stroke="#ffdd55" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M19 5L5 19" stroke="#ff8a5b" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-weight:800">Tic Tac Toe</div>
+                <div class="small">Smart AI: win/block/center strategy.</div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="score" id="home-ttt-score">You:0 — AI:0</div>
+            </div>
+            <div style="margin-top:10px" class="actions">
+              <button class="play-btn" data-target="ttt">Play Now</button>
+              <button class="action-btn" data-online="ttt">Play Online</button>
+            </div>
+          </div>
+
+          <!-- PUZZLE -->
+          <div class="card">
+            <div class="title">
+              <div class="icon">
+                <!-- puzzle icon -->
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" stroke="#7ef9a3"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="#7cc1ff"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="#ff8a5b"/><rect x="13" y="13" width="8" height="8" rx="2" stroke="#ffdd55"/></svg>
+              </div>
+              <div>
+                <div style="font-weight:800">Sliding Puzzle</div>
+                <div class="small">3×3 sliding puzzle — solve to win.</div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="score" id="home-puz-score">You:0 — AI:0</div>
+            </div>
+            <div style="margin-top:10px" class="actions">
+              <button class="play-btn" data-target="puzzle">Play Now</button>
+              <button class="action-btn" data-online="puzzle">Play Online</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ONLINE (simulated) -->
+    <section id="online" class="section">
+      <h2>Online Lobby (Simulated)</h2>
+      <p class="small">This is a simulated online lobby. Without a server, "online" matches are simulated locally but recorded with mode="online". For real multiplayer you'd add a server and WebSocket layer.</p>
+      <div style="margin-top:12px" class="grid">
+        <div class="card">
+          <div class="title"><div class="icon">🐍</div><div style="font-weight:800">Snake — Online</div></div>
+          <div class="muted small">Simulated matchmaking — quick play vs AI</div>
+          <div style="margin-top:10px" class="actions">
+            <button class="play-btn" data-play-online="snake">Join Match</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="title"><div class="icon">💻</div><div style="font-weight:800">Pseudocode — Online</div></div>
+          <div class="muted small">Quizzes vs AI in online mode</div>
+          <div style="margin-top:10px" class="actions">
+            <button class="play-btn" data-play-online="pseudocode">Join Match</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="title"><div class="icon">❌⭕</div><div style="font-weight:800">Tic Tac Toe — Online</div></div>
+          <div class="muted small">Quick 1vAI match (marked online)</div>
+          <div style="margin-top:10px" class="actions">
+            <button class="play-btn" data-play-online="ttt">Join Match</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="title"><div class="icon">🧩</div><div style="font-weight:800">Puzzle — Online</div></div>
+          <div class="muted small">Solve the puzzle — recorded as online</div>
+          <div style="margin-top:10px" class="actions">
+            <button class="play-btn" data-play-online="puzzle">Join Match</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY / WINS & LOSSES -->
+    <section id="history" class="section">
+      <h2>Wins & Losses</h2>
+      <p class="small">Aggregated stats for each game. Click "View matches" to open detailed per-match history (includes mode: local/online).</p>
+      <div style="margin-top:12px" id="history-root" class="history-list"></div>
+      <div style="margin-top:12px" class="row">
+        <button class="action-btn" id="clear-all">Clear All History</button>
+      </div>
+    </section>
+
+    <!-- Individual game pages (one template reused) -->
+    <section id="game-shell" class="section">
+      <!-- will be populated dynamically -->
+    </section>
+  </main>
+
+  <footer class="footer">© Games Loop — client-only demo. Matches saved to browser storage.</footer>
+
+<script>
+/* ------------------------ App State & Helpers ------------------------ */
+const GAMES = ['snake','pseudocode','ttt','puzzle'];
+function readStats(){ return JSON.parse(localStorage.getItem('games_loop_stats')||'{}'); }
+function writeStats(o){ localStorage.setItem('games_loop_stats', JSON.stringify(o)); }
+function addMatch(game, match){
+  const s = readStats();
+  if(!s[game]) s[game] = {user:0,ai:0,matches:[]};
+  if(match.result==='user') s[game].user++;
+  else if(match.result==='ai') s[game].ai++;
+  s[game].matches = s[game].matches||[];
+  s[game].matches.push(match);
+  writeStats(s);
+  refreshHomeScores();
+  renderHistory();
+}
+function resetGameHistory(game){
+  const s = readStats(); s[game] = {user:0,ai:0,matches:[]}; writeStats(s);
+  refreshHomeScores(); renderHistory();
+}
+function clearAll(){
+  localStorage.removeItem('games_loop_stats');
+  refreshHomeScores(); renderHistory();
+}
+
+/* update home scores */
+function refreshHomeScores(){
+  const s = readStats();
+  document.getElementById('home-snake-score').textContent = `You:${(s.snake&&s.snake.user)||0} — AI:${(s.snake&&s.snake.ai)||0}`;
+  document.getElementById('home-pcode-score').textContent = `You:${(s.pseudocode&&s.pseudocode.user)||0} — AI:${(s.pseudocode&&s.pseudocode.ai)||0}`;
+  document.getElementById('home-ttt-score').textContent = `You:${(s.ttt&&s.ttt.user)||0} — AI:${(s.ttt&&s.ttt.ai)||0}`;
+  document.getElementById('home-puz-score').textContent = `You:${(s.puzzle&&s.puzzle.user)||0} — AI:${(s.puzzle&&s.puzzle.ai)||0}`;
+}
+
+/* navigation */
+const sections = {home:document.getElementById('home'), online:document.getElementById('online'), history:document.getElementById('history'), gameShell:document.getElementById('game-shell')};
+const navHome = document.getElementById('nav-home'), navOnline = document.getElementById('nav-online'), navHistory = document.getElementById('nav-history');
+function show(page){ for(const k in sections) sections[k].classList.remove('active'); if(page==='game') sections.gameShell.classList.add('active'); else sections[page].classList.add('active'); navHome.classList.remove('active'); navOnline.classList.remove('active'); navHistory.classList.remove('active'); if(page==='home'){navHome.classList.add('active')} if(page==='online'){navOnline.classList.add('active')} if(page==='history'){navHistory.classList.add('active')} }
+navHome.addEventListener('click',()=>show('home'));
+navOnline.addEventListener('click',()=>show('online'));
+navHistory.addEventListener('click',()=>show('history'));
+document.getElementById('btn-play-all').addEventListener('click', ()=>{ show('home'); window.scrollTo({top:600,behavior:'smooth'}) });
+
+/* wire "Play Now" buttons on home */
+document.querySelectorAll('.play-btn[data-target]').forEach(btn=>{
+  btn.addEventListener('click',()=> {
+    const g = btn.getAttribute('data-target');
+    openGamePage(g,'local');
+  });
+});
+/* wire online joiners on home */
+document.querySelectorAll('.action-btn[data-online]').forEach(btn=>{
+  btn.addEventListener('click',()=> {
+    const g = btn.getAttribute('data-online');
+    // go to online page and auto-join
+    show('online');
+    setTimeout(()=> openGamePage(g,'online'), 250);
+  });
+});
+/* Online lobby joiners */
+document.querySelectorAll('[data-play-online]').forEach(b=>{
+  b.addEventListener('click', ()=> {
+    const g = b.getAttribute('data-play-online'); openGamePage(g,'online');
+  });
+});
+
+/* history page rendering */
+function renderHistory(){
+  const root = document.getElementById('history-root');
+  const s = readStats();
+  root.innerHTML = '';
+  GAMES.forEach(g=>{
+    const data = s[g] || {user:0,ai:0,matches:[]};
+    const card = document.createElement('div'); card.className='history-card';
+    card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:16px">${pretty(g)}</strong><div class="small">You:${data.user || 0} — AI:${data.ai || 0}</div></div>
+      <div class="small" style="margin-top:8px">${(data.matches && data.matches.length) ? data.matches.length+' matches' : 'No matches yet'}</div>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="action-btn view-matches" data-game="${g}">View matches</button>
+        <button class="action-btn reset-game" data-game="${g}">Reset ${pretty(g)} history</button>
+      </div>`;
+    root.appendChild(card);
+  });
+  // handlers
+  root.querySelectorAll('.view-matches').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const g = b.getAttribute('data-game'); const s = readStats()[g] || {matches:[]};
+      const w = window.open('','_blank','width=700,height=520');
+      let html = `<h3 style="font-family:Arial,Helvetica,sans-serif">${pretty(g)} — Matches</h3>`;
+      if(!s.matches || s.matches.length===0) html += '<p>No matches yet.</p>';
+      else {
+        html += '<ol style="padding-left:16px">';
+        s.matches.slice().reverse().forEach(m=>{
+          html += `<li><strong>${m.mode||'local'}</strong> — ${m.date} — ${m.result.toUpperCase()} — You:${m.userScore||0} AI:${m.aiScore||0}</li>`;
+        });
+        html += '</ol>';
+      }
+      w.document.write(`<html><head><title>Matches</title><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="font-family:Arial;padding:12px">${html}</body></html>`);
+      w.document.close();
+    });
+  });
+  root.querySelectorAll('.reset-game').forEach(b=>{
+    b.addEventListener('click', ()=> {
+      const g = b.getAttribute('data-game');
+      if(confirm('Reset history for '+pretty(g)+'?')){ resetGameHistory(g); }
+    });
+  });
+}
+document.getElementById('clear-all').addEventListener('click', ()=>{ if(confirm('Clear all history?')) clearAll(); });
+
+/* make pretty name */
+function pretty(k){ return {snake:'Snake',pseudocode:'Pseudocode Quiz',ttt:'Tic Tac Toe',puzzle:'Sliding Puzzle'}[k] || k; }
+
+/* initialize scores at startup */
+refreshHomeScores();
+renderHistory();
+
+/* ------------------------ Game Pages Factory ------------------------ */
+/* We'll create a single dynamic game page template and populate with specific logic per-game.
+   Each game will run in 'local' or 'online' mode (mode saved in match entries).
+*/
+let currentGameController = null;
+
+function openGamePage(game, mode='local'){
+  show('game');
+  const shell = document.getElementById('game-shell');
+  shell.innerHTML = ''; // clear
+  const title = pretty(game);
+  // build layout
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.style.padding = '16px';
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><strong style="font-size:18px">${title}</strong><div class="small">Mode: <span id="match-mode">${mode}</span></div></div>
+      <div class="row">
+        <div class="small">Score</div>
+        <div style="margin-left:12px" id="game-score" class="score">You:0 — AI:0</div>
+      </div>
+    </div>
+    <div id="game-root" style="margin-top:12px"></div>
+    <div style="margin-top:12px" class="row">
+      <button id="back-btn" class="action-btn">Back</button>
+      <button id="reset-history-game" class="action-btn">Reset History</button>
+    </div>
+  `;
+  shell.appendChild(el);
+
+  document.getElementById('back-btn').addEventListener('click', ()=>{ show('home'); if(currentGameController && currentGameController.destroy) currentGameController.destroy(); currentGameController = null; });
+  document.getElementById('reset-history-game').addEventListener('click', ()=>{ if(confirm('Reset history for '+title+'?')) resetGameHistory(game); });
+
+  // load appropriate game
+  if(currentGameController && currentGameController.destroy) currentGameController.destroy();
+  currentGameController = null;
+
+  if(game==='snake') currentGameController = createSnake(document.getElementById('game-root'), game, mode);
+  if(game==='pseudocode') currentGameController = createPseudocode(document.getElementById('game-root'), game, mode);
+  if(game==='ttt') currentGameController = createTTT(document.getElementById('game-root'), game, mode);
+  if(game==='puzzle') currentGameController = createPuzzle(document.getElementById('game-root'), game, mode);
+
+  // update displayed score from storage
+  updateGameScoreDisplay(game);
+}
+
+/* utility to read existing score counts from storage and update header */
+function updateGameScoreDisplay(game){
+  const s = readStats()[game] || {user:0,ai:0};
+  const node = document.getElementById('game-score');
+  if(node) node.textContent = `You:${s.user||0} — AI:${s.ai||0}`;
+  // also update home scores
+  refreshHomeScores();
+}
+
+/* ------------------------ SNAKE ------------------------ */
+function createSnake(root, gameKey, mode){
+  root.innerHTML = `
+    <div style="display:flex;gap:14px;flex-wrap:wrap">
+      <div style="flex:1;min-width:320px">
+        <canvas id="snakeCan" width="560" height="360" style="border-radius:10px;background:linear-gradient(180deg,#021726,#01202a)"></canvas>
+        <div style="margin-top:8px" class="row">
+          <button id="snake-start" class="play-btn">Start</button>
+          <button id="snake-pause" class="action-btn">Pause</button>
+          <button id="snake-reset" class="action-btn">Reset Score</button>
+        </div>
+        <div class="small" style="margin-top:8px">Controls: Arrow keys to move</div>
+      </div>
+      <div style="width:320px;">
+        <div class="side">
+          <div style="font-weight:800">Match Info</div>
+          <div class="small" style="margin-top:8px">Compete with AI dot — each time food is collected it counts as a point for that player.</div>
+          <div style="margin-top:12px"><strong class="small">Match history updates live — stored as mode:</strong> <span id="snake-mode">${mode}</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+  // game implementation
+  const canvas = document.getElementById('snakeCan');
+  const ctx = canvas.getContext('2d');
+  const grid = 16;
+  const cols = Math.floor(canvas.width / grid), rows = Math.floor(canvas.height / grid);
+  let snake = [{x:Math.floor(cols/2), y:Math.floor(rows/2)}];
+  let dir = {x:1,y:0};
+  let food = randomCell();
+  let running = false;
+  let loopHandle = null;
+  let userScore = (readStats()[gameKey] && readStats()[gameKey].user) || 0;
+  let aiScore   = (readStats()[gameKey] && readStats()[gameKey].ai) || 0;
+  // simple AI position that moves toward food
+  let aiPos = {x:0,y:0};
+
+  function randomCell(){ return {x: Math.floor(Math.random()*cols), y: Math.floor(Math.random()*rows)}; }
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    // food
+    ctx.fillStyle = '#ffd166'; ctx.fillRect(food.x*grid, food.y*grid, grid-1, grid-1);
+    // snake
+    ctx.fillStyle = '#7ef9a3';
+    snake.forEach(s => ctx.fillRect(s.x*grid, s.y*grid, grid-1, grid-1));
+    // ai dot
+    ctx.fillStyle = '#ff8a5b';
+    ctx.fillRect(aiPos.x*grid, aiPos.y*grid, grid-1, grid-1);
+  }
+  function step(){
+    // user moves
+    const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+    head.x = (head.x + cols) % cols; head.y = (head.y + rows) % rows;
+    snake.unshift(head);
+    // eat?
+    if(head.x===food.x && head.y===food.y){
+      userScore++;
+      addMatch(gameKey, {date: (new Date()).toLocaleString(), result:'user', userScore:userScore, aiScore:aiScore, mode:mode});
+      updateGameScoreDisplay(gameKey);
+      food = randomCell();
+    } else {
+      snake.pop();
+    }
+    // AI move one step toward food
+    if(aiPos.x < food.x) aiPos.x++;
+    else if(aiPos.x > food.x) aiPos.x--;
+    else if(aiPos.y < food.y) aiPos.y++;
+    else if(aiPos.y > food.y) aiPos.y--;
+    if(aiPos.x===food.x && aiPos.y===food.y){
+      aiScore++;
+      addMatch(gameKey, {date: (new Date()).toLocaleString(), result:'ai', userScore:userScore, aiScore:aiScore, mode:mode});
+      updateGameScoreDisplay(gameKey);
+      food = randomCell();
+    }
+    draw();
+  }
+  function loop(){
+    if(!running) return;
+    step();
+    loopHandle = setTimeout(loop, 120);
+  }
+  // controls
+  document.getElementById('snake-start').addEventListener('click', ()=>{ if(!running){ running=true; loop(); }});
+  document.getElementById('snake-pause').addEventListener('click', ()=>{ running=false; if(loopHandle) clearTimeout(loopHandle); });
+  document.getElementById('snake-reset').addEventListener('click', ()=>{ if(confirm('Reset snake history?')){ resetGameHistory(gameKey); userScore=0; aiScore=0; updateGameScoreDisplay(gameKey); }});
+  window.addEventListener('keydown', onKeyDown);
+  function onKeyDown(e){
+    if(!running) return;
+    if(e.key==='ArrowUp' && dir.y===0) dir={x:0,y:-1};
+    if(e.key==='ArrowDown' && dir.y===0) dir={x:0,y:1};
+    if(e.key==='ArrowLeft' && dir.x===0) dir={x:-1,y:0};
+    if(e.key==='ArrowRight' && dir.x===0) dir={x:1,y:0};
+  }
+  // initial draw
+  food = randomCell();
+  aiPos = {x:Math.floor(Math.random()*cols), y:Math.floor(Math.random()*rows)};
+  draw();
+
+  // return controller so it can be destroyed when leaving page
+  return {
+    destroy: ()=>{
+      running=false; if(loopHandle) clearTimeout(loopHandle); window.removeEventListener('keydown', onKeyDown);
+    }
+  };
+}
+
+/* ------------------------ PSEUDOCODE QUIZ ------------------------ */
+function createPseudocode(root, gameKey, mode){
+  root.innerHTML = `
+    <div style="display:flex;gap:14px;flex-wrap:wrap">
+      <div style="flex:1;min-width:320px">
+        <div id="pcode-area"><pre class="pcode"></pre></div>
+        <div id="pcode-options" style="margin-top:8px"></div>
+        <div style="margin-top:10px" class="row">
+          <button id="pcode-submit" class="play-btn">Submit</button>
+          <button id="pcode-next" class="action-btn">Next</button>
+          <button id="pcode-reset" class="action-btn">Reset Score</button>
+        </div>
+      </div>
+      <div style="width:320px">
+        <div class="side">
+          <div style="font-weight:800">Pseudocode Quiz</div>
+          <div class="small" style="margin-top:8px">Choose the correct output. AI answers with a configurable accuracy.</div>
+          <div style="margin-top:12px">Match mode: <strong id="pcode-mode">${mode}</strong></div>
+        </div>
+      </div>
+    </div>
+  `;
+  // question bank
+  const bank = [
+    {q:`SET a = 2\nSET b = 3\nSET c = a + b\nPRINT c`, out:'5'},
+    {q:`SET x = 5\na = x * 2\nPRINT a`, out:'10'},
+    {q:`SET n = 3\nFOR i = 1 TO n\n  PRINT i\nEND`, out:'1\\n2\\n3'},
+    {q:`SET a = 4\nIF a > 2 THEN\n  PRINT "YES"\nELSE\n  PRINT "NO"\nEND`, out:'YES'},
+    {q:`SET s = "Hi"\nPRINT s`, out:'Hi'}
+  ];
+  let idx = 0;
+  let userScore = (readStats()[gameKey] && readStats()[gameKey].user) || 0;
+  let aiScore   = (readStats()[gameKey] && readStats()[gameKey].ai) || 0;
+
+  const codeEl = root.querySelector('.pcode');
+  const optsEl = document.getElementById('pcode-options');
+
+  function render(){
+    const item = bank[idx % bank.length];
+    codeEl.textContent = item.q;
+    // build options: include correct and two random decoys
+    const choices = [item.out, '0', '-1'];
+    optsEl.innerHTML = choices.map((c,i)=>`<label style="display:block;margin-top:6px"><input type="radio" name="pc" value="${escapeHtml(c)}"> ${escapeHtml(c)}</label>`).join('');
+  }
+  function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+  document.getElementById('pcode-submit').addEventListener('click', ()=>{
+    const sel = document.querySelector('input[name="pc"]:checked');
+    const item = bank[idx % bank.length];
+    const userAns = sel ? sel.value : null;
+    // AI gets it right with 70% chance
+    const aiCorrect = Math.random() < 0.7;
+    const aiAns = aiCorrect ? item.out : (Math.random()<0.5 ? '0' : '-1');
+    let result = 'draw';
+    if(userAns===item.out && aiAns!==item.out){ userScore++; result='user'; }
+    else if(aiAns===item.out && userAns!==item.out){ aiScore++; result='ai'; }
+    else if(userAns===item.out && aiAns===item.out) result='draw';
+    else result='ai';
+    addMatch(gameKey, {date:(new Date()).toLocaleString(), result:result, userScore:userScore, aiScore:aiScore, mode:mode});
+    updateGameScoreDisplay(gameKey);
+    idx++; render();
+  });
+  document.getElementById('pcode-next').addEventListener('click', ()=>{ idx++; render(); });
+  document.getElementById('pcode-reset').addEventListener('click', ()=>{ if(confirm('Reset pseudocode history?')) resetGameHistory(gameKey); });
+
+  render();
+  return { destroy: ()=>{} };
+}
+
+/* ------------------------ TICTACTOE ------------------------ */
+function createTTT(root, gameKey, mode){
+  root.innerHTML = `
+    <div style="display:flex;gap:14px;flex-wrap:wrap">
+      <div style="flex:1;min-width:320px">
+        <div id="ttt-board" class="ttt-board"></div>
+        <div style="margin-top:8px" class="row">
+          <button id="ttt-new" class="play-btn">New Game</button>
+          <button id="ttt-reset" class="action-btn">Reset Score</button>
+        </div>
+      </div>
+      <div style="width:320px">
+        <div class="side">
+          <div style="font-weight:800">Tic Tac Toe</div>
+          <div class="small" style="margin-top:8px">You are X. AI plays O and tries to win or block you.</div>
+          <div style="margin-top:12px">Mode: <strong id="ttt-mode">${mode}</strong></div>
+        </div>
+      </div>
+    </div>
+  `;
+  const boardEl = document.getElementById('ttt-board');
+  let board = Array(9).fill(null);
+  let userScore = (readStats()[gameKey] && readStats()[gameKey].user) || 0;
+  let aiScore   = (readStats()[gameKey] && readStats()[gameKey].ai) || 0;
+
+  function render(){
+    boardEl.innerHTML = '';
+    board.forEach((v,i)=>{
+      const c = document.createElement('div'); c.className='ttt-cell'; c.textContent = v || ''; c.addEventListener('click', ()=> onCell(i));
+      boardEl.appendChild(c);
+    });
+  }
+  function checkWin(b){
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for(const w of wins){ const [a,b1,c]=w; if(board[a] && board[a]===board[b1] && board[a]===board[c]) return board[a]; }
+    return null;
+  }
+  function aiPick(b){
+    // try win
+    for(let i=0;i<9;i++) if(!b[i]){ const copy=b.slice(); copy[i]='O'; if(win(copy)) return i; }
+    // block user
+    for(let i=0;i<9;i++) if(!b[i]){ const copy=b.slice(); copy[i]='X'; if(win(copy)) return i; }
+    // center
+    if(!b[4]) return 4;
+    // random available
+    const avail = b.map((v,i)=>v?null:i).filter(v=>v!==null);
+    return avail[Math.floor(Math.random()*avail.length)];
+  }
+  function win(b){
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for(const w of wins){
+      const [a,b1,c]=w; if(b[a] && b[a]===b[b1] && b[a]===b[c]) return true;
+    }
+    return false;
+  }
+  function finish(result){
+    if(result==='user') userScore++; else if(result==='ai') aiScore++;
+    addMatch(gameKey, {date:(new Date()).toLocaleString(), result:result, userScore:userScore, aiScore:aiScore, mode:mode});
+    updateGameScoreDisplay(gameKey);
+    setTimeout(()=>{ alert('Result: '+result.toUpperCase()); newGame(); }, 80);
+  }
+  function onCell(i){
+    if(board[i] || checkWin(board) ) return;
+    board[i] = 'X';
+    if(win(board)){ finish('user'); return; }
+    const aiMove = aiPick(board);
+    if(aiMove!=null) board[aiMove] = 'O';
+    if(win(board)){ finish('ai'); return; }
+    if(board.every(Boolean)) finish('draw');
+    render();
+  }
+  function newGame(){ board = Array(9).fill(null); render(); }
+  document.getElementById('ttt-new').addEventListener('click', newGame);
+  document.getElementById('ttt-reset').addEventListener('click', ()=>{ if(confirm('Reset Tic Tac Toe history?')) resetGameHistory(gameKey); });
+  newGame();
+  return { destroy: ()=>{} };
+}
+
+/* ------------------------ SLIDING PUZZLE ------------------------ */
+function createPuzzle(root, gameKey, mode){
+  root.innerHTML = `
+    <div style="display:flex;gap:14px;flex-wrap:wrap">
+      <div style="flex:1;min-width:320px">
+        <div id="puz-grid" class="puz-grid"></div>
+        <div style="margin-top:10px" class="row">
+          <button id="puz-shuffle" class="play-btn">Shuffle</button>
+          <button id="puz-reset" class="action-btn">Reset Score</button>
+        </div>
+      </div>
+      <div style="width:320px">
+        <div class="side">
+          <div style="font-weight:800">Sliding Puzzle</div>
+          <div class="small" style="margin-top:8px">Arrange 1–8 in order. Solving records a user win.</div>
+          <div style="margin-top:12px">Mode: <strong id="puz-mode">${mode}</strong></div>
+        </div>
+      </div>
+    </div>
+  `;
+  const container = document.getElementById('puz-grid');
+  let tiles = [1,2,3,4,5,6,7,8,null];
+  let userScore = (readStats()[gameKey] && readStats()[gameKey].user) || 0;
+  let aiScore   = (readStats()[gameKey] && readStats()[gameKey].ai) || 0;
+
+  function render(){
+    container.innerHTML = '';
+    tiles.forEach((t,i)=>{
+      const c = document.createElement('div'); c.className = 'puz-cell'; if(t===null){ c.className+=' puz-empty'; c.textContent=''; } else { c.textContent = t; }
+      c.addEventListener('click', ()=> tryMove(i));
+      container.appendChild(c);
+    });
+  }
+  function neighbors(idx){
+    const r = Math.floor(idx/3), c = idx%3; const arr=[];
+    if(r>0) arr.push(idx-3); if(r<2) arr.push(idx+3); if(c>0) arr.push(idx-1); if(c<2) arr.push(idx+1); return arr;
+  }
+  function tryMove(i){
+    const empty = tiles.indexOf(null);
+    if( neighbors(i).includes(empty) ){
+      [tiles[i], tiles[empty]] = [tiles[empty], tiles[i]];
+      render();
+      if( tiles.join(',') === '1,2,3,4,5,6,7,8,' ){
+        // solved
+        userScore++;
+        addMatch(gameKey, {date:(new Date()).toLocaleString(), result:'user', userScore:userScore, aiScore:aiScore, mode:mode});
+        updateGameScoreDisplay(gameKey);
+        setTimeout(()=> alert('Solved! You win!'), 50);
+      }
+    }
+  }
+  function shuffle(){
+    for(let k=0;k<60;k++){
+      const e = tiles.indexOf(null);
+      const pick = neighbors(e)[Math.floor(Math.random()*neighbors(e).length)];
+      [tiles[e], tiles[pick]] = [tiles[pick], tiles[e]];
+    }
+    render();
+  }
+  document.getElementById('puz-shuffle').addEventListener('click', shuffle);
+  document.getElementById('puz-reset').addEventListener('click', ()=>{ if(confirm('Reset puzzle history?')) resetGameHistory(gameKey); });
+  render();
+  return { destroy: ()=>{} };
+}
+
+/* ------------------------ Final: expose to global for debugging ------------------------ */
+window._games_loop = { readStats, addMatch, resetGameHistory };
+
+/* ensure initial visible section */
+show('home');
+</script>
+</body>
+</html>

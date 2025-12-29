@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrustScan AI | Website Trust Score System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --accent-success: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-danger: #ef4444;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --transition-speed: 0.3s;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #f1f5f9;
+            --bg-tertiary: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-tertiary: #64748b;
+            --border-color: rgba(0, 0, 0, 0.1);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color var(--transition-speed);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Glassmorphism Effect */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px var(--shadow-color);
+        }
+
+        /* Buttons */
+        .btn-primary, .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            border: none;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-2px);
+        }
+
+        /* Navigation */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 15px 0;
+        }
+
+        .nav-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .logo i {
+            color: var(--accent-primary);
+            font-size: 28px;
+        }
+
+        .logo-highlight {
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: color var(--transition-speed);
+            padding: 8px 0;
+            position: relative;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--text-primary);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 2px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            padding: 20px 0;
+            border-top: 1px solid var(--border-color);
+            margin-top: 15px;
+        }
+
+        .mobile-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 0;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: color var(--transition-speed);
+        }
+
+        .mobile-nav-link:hover, .mobile-nav-link.active {
+            color: var(--text-primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 80px 0 40px;
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto 40px;
+        }
+
+        .search-container {
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 50px;
+        }
+
+        .search-input-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-icon {
+            font-size: 20px;
+            color: var(--text-tertiary);
+        }
+
+        #url-input {
+            flex: 1;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--text-primary);
+            font-size: 16px;
+            transition: border-color var(--transition-speed);
+        }
+
+        #url-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .search-examples {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            font-size: 14px;
+            color: var(--text-tertiary);
+        }
+
+        .example-url {
+            color: var(--accent-primary);
+            text-decoration: none;
+            transition: color var(--transition-speed);
+        }
+
+        .example-url:hover {
+            color: var(--accent-secondary);
+            text-decoration: underline;
+        }
+
+        /* Trust Meter */
+        .trust-score-display {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 50px;
+            margin-top: 50px;
+            padding: 40px;
+            border-radius: 20px;
+            flex-wrap: wrap;
+        }
+
+        .trust-meter {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .meter-circle {
+            position: relative;
+            width: 200px;
+            height: 200px;
+        }
+
+        .meter-svg {
+            transform: rotate(-90deg);
+        }
+
+        .meter-bg {
+            fill: none;
+            stroke: var(--bg-tertiary);
+        }
+
+        .meter-progress {
+            fill: none;
+            stroke: url(#gradient);
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s ease;
+        }
+
+        .meter-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .meter-value #score-value {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .score-max {
+            font-size: 20px;
+            color: var(--text-tertiary);
+        }
+
+        .meter-info {
+            text-align: left;
+        }
+
+        .meter-title {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .score-status {
+            margin-bottom: 10px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-badge.high {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-success);
+        }
+
+        .status-badge.medium {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent-warning);
+        }
+
+        .status-badge.low {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--accent-danger);
+        }
+
+        .meter-desc {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Score Breakdown */
+        .score-breakdown {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .score-breakdown h3 {
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .breakdown-items {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .breakdown-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .breakdown-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .breakdown-label {
+            font-weight: 500;
+        }
+
+        .breakdown-value {
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: var(--bg-tertiary);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1s ease;
+        }
+
+        /* Section Styles */
+        .section {
+            padding: 80px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 50px;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            padding: 30px;
+            border-radius: 15px;
+            transition: transform var(--transition-speed);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .feature-icon i {
+            font-size: 24px;
+            color: white;
+        }
+
+        .feature-card h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-tertiary);
+        }
+
+        .feature-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--accent-success);
+            font-weight: bold;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 60px 0;
+        }
+
+        .cta-content {
+            padding: 60px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .cta-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .cta-content p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 60px 0 30px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-logo {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-logo p {
+            margin-top: 15px;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+
+        .footer-column {
+            min-width: 150px;
+        }
+
+        .footer-column h4 {
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .footer-column a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-bottom: 12px;
+            transition: color var(--transition-speed);
+        }
+
+        .footer-column a:hover {
+            color: var(--text-primary);
+        }
+
+        .footer-bottom {
+            padding-top: 30px;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            color: var(--text-tertiary);
+            font-size: 14px;
+        }
+
+        .footer-note {
+            margin-top: 10px;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        /* Page Content */
+        .page-content {
+            padding: 40px 0;
+            min-height: 60vh;
+        }
+
+        /* Analysis Page Styles */
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .analysis-card {
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .analysis-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .risk-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-left: auto;
+        }
+
+        .risk-indicator.high {
+            background-color: var(--accent-success);
+        }
+
+        .risk-indicator.medium {
+            background-color: var(--accent-warning);
+        }
+
+        .risk-indicator.low {
+            background-color: var(--accent-danger);
+        }
+
+        .recommendations {
+            margin-top: 30px;
+        }
+
+        .recommendations h4 {
+            margin-bottom: 15px;
+            color: var(--text-secondary);
+        }
+
+        .recommendations ul {
+            list-style: none;
+        }
+
+        .recommendations li {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .recommendations li i {
+            color: var(--accent-primary);
+        }
+
+        /* Explainable AI Page Styles */
+        .feature-contribution {
+            margin: 40px 0;
+        }
+
+        .contribution-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .contribution-bar {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .contribution-label {
+            width: 150px;
+            font-weight: 500;
+        }
+
+        .contribution-value {
+            width: 50px;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .contribution-visual {
+            flex: 1;
+            height: 20px;
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .contribution-fill {
+            height: 100%;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .contribution-fill.positive {
+            background: linear-gradient(90deg, var(--accent-success), #86efac);
+        }
+
+        .contribution-fill.negative {
+            background: linear-gradient(90deg, var(--accent-danger), #fca5a5);
+        }
+
+        .risk-words {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .risk-word {
+            padding: 8px 16px;
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 20px;
+            font-size: 14px;
+            color: var(--accent-danger);
+        }
+
+        /* Browser Extension Page Styles */
+        .extension-demo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 40px 0;
+        }
+
+        .browser-window {
+            width: 100%;
+            max-width: 800px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .browser-header {
+            background: var(--bg-tertiary);
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .browser-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .browser-control {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .browser-control.red { background: #ff5f56; }
+        .browser-control.yellow { background: #ffbd2e; }
+        .browser-control.green { background: #27ca3f; }
+
+        .browser-url {
+            flex: 1;
+            background: var(--bg-secondary);
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .browser-content {
+            background: var(--bg-primary);
+            padding: 30px;
+            min-height: 300px;
+            position: relative;
+        }
+
+        .trust-popup {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 300px;
+            padding: 20px;
+            border-radius: 10px;
+            animation: slideInRight 0.5s ease;
+        }
+
+        /* About Page Styles */
+        .about-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .about-section {
+            margin-bottom: 40px;
+        }
+
+        .about-section h3 {
+            margin-bottom: 15px;
+            color: var(--accent-primary);
+        }
+
+        .scope-list {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .scope-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scope-list li i {
+            color: var(--accent-success);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .hero-title {
+                font-size: 2.8rem;
+            }
+            
+            .trust-score-display {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .meter-info {
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links, .nav-actions {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .mobile-menu.active {
+                display: flex;
+            }
+            
+            .hero-title {
+                font-size: 2.2rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+            
+            .search-input-group {
+                flex-direction: column;
+            }
+            
+            .search-input-group #url-input {
+                width: 100%;
+            }
+            
+            .search-input-group .btn-primary {
+                width: 100%;
+            }
+            
+            .trust-meter {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .section {
+                padding: 50px 0;
+            }
+            
+            .cta-content {
+                padding: 40px 20px;
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 1.8rem;
+            }
+            
+            .section-header h2 {
+                font-size: 1.8rem;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animation Classes */
+        .fade-in {
+            animation: fadeIn 0.8s ease;
+        }
+
+        .slide-up {
+            animation: slideUp 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-20 { margin-top: 20px; }
+        .mt-30 { margin-top: 30px; }
+        .mt-40 { margin-top: 40px; }
+        .mb-20 { margin-bottom: 20px; }
+        .mb-30 { margin-bottom: 30px; }
+        .mb-40 { margin-bottom: 40px; }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar glass">
+        <div class="container">
+            <div class="nav-container">
+                <a href="#home" class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>TrustScan<span class="logo-highlight">AI</span></span>
+                </a>
+                
+                <div class="nav-links">
+                    <a href="#home" class="nav-link active"><i class="fas fa-home"></i> Home</a>
+                    <a href="#analysis" class="nav-link"><i class="fas fa-chart-bar"></i> Analysis</a>
+                    <a href="#explainable-ai" class="nav-link"><i class="fas fa-brain"></i> Explainable AI</a>
+                    <a href="#browser-ext" class="nav-link"><i class="fas fa-puzzle-piece"></i> Extension</a>
+                    <a href="#about" class="nav-link"><i class="fas fa-info-circle"></i> About</a>
+                </div>
+                
+                <div class="nav-actions">
+                    <button class="btn-secondary" id="theme-toggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+                
+                <button class="mobile-menu-btn" id="mobile-menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div class="mobile-menu" id="mobile-menu">
+                <a href="#home" class="mobile-nav-link active"><i class="fas fa-home"></i> Home</a>
+                <a href="#analysis" class="mobile-nav-link"><i class="fas fa-chart-bar"></i> Analysis</a>
+                <a href="#explainable-ai" class="mobile-nav-link"><i class="fas fa-brain"></i> Explainable AI</a>
+                <a href="#browser-ext" class="mobile-nav-link"><i class="fas fa-puzzle-piece"></i> Extension</a>
+                <a href="#about" class="mobile-nav-link"><i class="fas fa-info-circle"></i> About</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main id="main-content">
+        <!-- Home Page -->
+        <section id="home" class="page-section">
+            <div class="hero">
+                <div class="container">
+                    <div class="hero-content">
+                        <h1 class="hero-title">
+                            AI-Powered <span class="gradient-text">Website Trust</span> Scoring
+                        </h1>
+                        <p class="hero-subtitle">
+                            Enter any website URL to get a real-time trust score (0-100) calculated using advanced AI algorithms that analyze content, design, security, and user behavior signals.
+                        </p>
+                        
+                        <div class="search-container glass">
+                            <div class="search-input-group">
+                                <i class="fas fa-globe search-icon"></i>
+                                <input type="text" id="url-input" placeholder="Enter website URL (e.g., https://example.com)">
+                                <button class="btn-primary" id="analyze-btn">
+                                    <i class="fas fa-search"></i> Analyze Trust Score
+                                </button>
+                            </div>
+                            <div class="search-examples">
+                                <span>Try:</span>
+                                <a href="#" class="example-url" data-url="https://www.wikipedia.org">wikipedia.org</a>
+                                <a href="#" class="example-url" data-url="https://www.nytimes.com">nytimes.com</a>
+                                <a href="#" class="example-url" data-url="https://suspicious-example.net">suspicious-example.net</a>
+                            </div>
+                        </div>
+                        
+                        <div class="trust-score-display glass" id="trust-score-display">
+                            <div class="trust-meter">
+                                <div class="meter-circle">
+                                    <svg class="meter-svg" width="200" height="200" viewBox="0 0 200 200">
+                                        <defs>
+                                            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                <stop offset="0%" stop-color="#4facfe" />
+                                                <stop offset="100%" stop-color="#00f2fe" />
+                                            </linearGradient>
+                                        </defs>
+                                        <circle class="meter-bg" cx="100" cy="100" r="90" stroke-width="20"></circle>
+                                        <circle class="meter-progress" cx="100" cy="100" r="90" stroke-width="20" 
+                                                stroke-dasharray="565.48" stroke-dashoffset="565.48"></circle>
+                                    </svg>
+                                    <div class="meter-value">
+                                        <span id="score-value">85</span>
+                                        <span class="score-max">/100</span>
+                                    </div>
+                                </div>
+                                <div class="meter-info">
+                                    <h3 class="meter-title">Trust Score</h3>
+                                    <div class="score-status" id="score-status">
+                                        <span class="status-badge high">High Trust</span>
+                                    </div>
+                                    <p class="meter-desc">Real-time AI assessment based on 4 key factors</p>
+                                </div>
+                            </div>
+                            
+                            <div class="score-breakdown">
+                                <h3>Score Breakdown</h3>
+                                <div class="breakdown-items">
+                                    <div class="breakdown-item">
+                                        <div class="breakdown-header">
+                                            <span class="breakdown-label">Content Trust</span>
+                                            <span class="breakdown-value" id="content-value">35%</span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" id="content-fill" style="width: 85%; background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);"></div>
+                                        </div>
+                                    </div>
+                                    <div class="breakdown-item">
+                                        <div class="breakdown-header">
+                                            <span class="breakdown-label">URL & Domain</span>
+                                            <span class="breakdown-value" id="domain-value">25%</span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" id="domain-fill" style="width: 90%; background: linear-gradient(90deg, #43e97b 0%, #38f9d7 100%);"></div>
+                                        </div>
+                                    </div>
+                                    <div class="breakdown-item">
+                                        <div class="breakdown-header">
+                                            <span class="breakdown-label">UI/Design Trust</span>
+                                            <span class="breakdown-value" id="design-value">20%</span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" id="design-fill" style="width: 80%; background: linear-gradient(90deg, #fa709a 0%, #fee140 100%);"></div>
+                                        </div>
+                                    </div>
+                                    <div class="breakdown-item">
+                                        <div class="breakdown-header">
+                                            <span class="breakdown-label">User Behavior</span>
+                                            <span class="breakdown-value" id="behavior-value">20%</span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" id="behavior-fill" style="width: 75%; background: linear-gradient(90deg, #a8edea 0%, #fed6e3 100%);"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How It Works -->
+            <div class="section">
+                <div class="container">
+                    <div class="section-header">
+                        <h2>How TrustScan AI Works</h2>
+                        <p>Our AI analyzes websites across multiple dimensions to calculate a comprehensive trust score.</p>
+                    </div>
+                    
+                    <div class="features-grid">
+                        <div class="feature-card glass">
+                            <div class="feature-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <h3>Content Trust (35%)</h3>
+                            <p>Analyzes content quality, plagiarism detection, suspicious keywords, and misleading claims.</p>
+                            <ul class="feature-list">
+                                <li>Suspicious keyword detection</li>
+                                <li>Content originality analysis</li>
+                                <li>Grammar & professionalism</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="feature-card glass">
+                            <div class="feature-icon">
+                                <i class="fas fa-link"></i>
+                            </div>
+                            <h3>URL & Domain Trust (25%)</h3>
+                            <p>Evaluates domain age, SSL certificates, URL structure, and suspicious TLDs.</p>
+                            <ul class="feature-list">
+                                <li>Domain age simulation</li>
+                                <li>SSL/TLS verification</li>
+                                <li>URL pattern analysis</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="feature-card glass">
+                            <div class="feature-icon">
+                                <i class="fas fa-paint-brush"></i>
+                            </div>
+                            <h3>UI/Design Trust (20%)</h3>
+                            <p>Assesses design quality, professional layout, mobile responsiveness, and deceptive UI patterns.</p>
+                            <ul class="feature-list">
+                                <li>Professional design detection</li>
+                                <li>Fake login form identification</li>
+                                <li>Mobile responsiveness check</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="feature-card glass">
+                            <div class="feature-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <h3>User Behavior (20%)</h3>
+                            <p>Considers traffic data, user engagement signals, and reported incidents from our community.</p>
+                            <ul class="feature-list">
+                                <li>Traffic & engagement metrics</li>
+                                <li>User report analysis</li>
+                                <li>Reputation signals</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA Section -->
+            <div class="section cta-section">
+                <div class="container">
+                    <div class="cta-content glass">
+                        <h2>Get Detailed Analysis</h2>
+                        <p>See a complete breakdown of how we calculate trust scores and understand why a website might be risky with our Explainable AI page.</p>
+                        <div class="cta-buttons">
+                            <a href="#analysis" class="btn-primary nav-link" data-page="analysis">
+                                <i class="fas fa-chart-pie"></i>

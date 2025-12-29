@@ -1,0 +1,92 @@
+/* GLOBAL RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Inter", sans-serif;
+}
+
+body {
+    height: 100vh;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+/* NAVBAR */
+header {
+    width: 100%;
+    padding: 18px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(10px);
+}
+
+.logo {
+    height: 55px;
+    border-radius: 10px;
+}
+
+/* NANO BUTTON STYLE NAV */
+nav a {
+    margin-left: 20px;
+    text-decoration: none;
+    color: white;
+    font-size: 14px;
+    padding: 6px 14px;
+    border: 1px solid rgba(255,255,255,0.6);
+    border-radius: 30px;
+    transition: 0.3s;
+    background: rgba(255,255,255,0.12);
+}
+
+nav a:hover,
+nav a.active {
+    background: white;
+    color: black;
+}
+
+/* CENTER GLASS CARD */
+.center-box {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(255,255,255,0.15);
+    padding: 50px;
+    border-radius: 20px;
+    width: 80%;
+    max-width: 700px;
+    backdrop-filter: blur(12px);
+    color: white;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.4);
+}
+
+.center-box h1 {
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+.center-box p {
+    margin-bottom: 12px;
+    line-height: 1.6;
+}
+
+/* SMALL NANO BUTTONS */
+.nano-btn {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 6px 16px;
+    font-size: 14px;
+    color: black;
+    background: white;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.nano-btn:hover {
+    background: #e4e4e4;
+}

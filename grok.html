@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FWIP - Fake Website Intelligence Platform</title>
+    <meta name="theme-color" content="#000000">
+    <!-- PWA Manifest (inline for single file) -->
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiRldJUCAtIEZha2UgV2Vic2l0ZSBJbnRlbGxpZ2VuY2UgUGxhdGZvcm0iLCJzaG9ydF9uYW1lIjoiRldJUCIsInN0YXJ0X3VybCI6Ii8iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjMTIxMjEyIiwidGhlbWVfY29sb3IiOiIxZTNjNzIiLCJvcmllbnRhdGlvbiI6InBvcnRyYWl0LXByaW1hcnkiLCJpY29ucyI6W119">
+    <style>
+        :root {
+            --bg: #0f0f1a;
+            --card: rgba(255,255,255,0.08);
+            --accent: #00ffff;
+            --green: #00ff88;
+            --red: #ff3366;
+            --text: #e0e0ff;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,255,255,0.2);
+        }
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(to right, var(--accent), var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        nav a:hover, nav a.active {
+            color: var(--accent);
+            text-shadow: 0 0 10px var(--accent);
+        }
+        main {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin: 1rem 0;
+            background: linear-gradient(to right, var(--accent), #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .input-area {
+            text-align: center;
+            margin: 2rem 0;
+        }
+        #url-input {
+            padding: 1rem;
+            width: 80%;
+            max-width: 500px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1.1rem;
+            backdrop-filter: blur(10px);
+        }
+        button {
+            padding: 1rem 2rem;
+            margin-top: 1rem;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(45deg, var(--accent), var(--green));
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.4s;
+            box-shadow: 0 0 20px rgba(0,255,255,0.4);
+        }
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0,255,255,0.6);
+        }
+        .trust-meter {
+            text-align: center;
+            margin: 3rem 0;
+        }
+        .meter-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            position: relative;
+            background: conic-gradient(var(--green) 0deg, var(--red) 360deg);
+            animation: pulse 2s infinite;
+        }
+        .meter-circle::before {
+            content: '';
+            position: absolute;
+            inset: 10px;
+            background: var(--bg);
+            border-radius: 50%;
+        }
+        .meter-circle span {
+            z-index: 1;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 20px var(--green); }
+            50% { box-shadow: 0 0 40px var(--accent); }
+            100% { box-shadow: 0 0 20px var(--green); }
+        }
+        .risk-profile {
+            font-size: 1.5rem;
+            margin: 1rem 0;
+            font-weight: bold;
+        }
+        .glass-card {
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border: 1px solid rgba(0,255,255,0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+        .progress-bar {
+            background: #333;
+            border-radius: 10px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 30px;
+            background: linear-gradient(to right, var(--green), var(--accent));
+            width: 0%;
+            transition: width 1.5s ease;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            padding-left: 1rem;
+            color: black;
+            font-weight: bold;
+        }
+        #timeline-events li {
+            padding: 0.8rem;
+            background: rgba(0,255,255,0.05);
+            margin: 0.5rem 0;
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+        }
+        canvas {
+            max-width: 100%;
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+        }
+        .hidden { display: none; }
+        .loading {
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 3rem;
+            animation: fade 1.5s infinite;
+        }
+        @keyframes fade {
+            0%,100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        @media (max-width: 768px) {
+            nav ul { flex-direction: column; gap: 0.5rem; }
+            #url-input { width: 95%; }
+            h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">FWIP</div>
+        <nav>
+            <ul>
+                <li><a href="#home" class="active">Home</a></li>
+                <li><a href="#analysis">Analysis</a></li>
+                <li><a href="#explainable">Explainable AI</a></li>
+                <li><a href="#timeline">Timeline</a></li>
+                <li><a href="#extension">Extension</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Home Section -->
+        <section id="home">
+            <h1>Next-Gen Fake Website Intelligence Platform</h1>
+            <p style="text-align:center; font-size:1.2rem;">Dynamic Trust Score + Behavioral Fingerprinting</p>
+            <div class="input-area">
+                <input type="text" id="url-input" placeholder="Enter URL: https://example.com">
+                <br>
+                <button onclick="scanWebsite()">SCAN NOW</button>
+            </div>
+            <div class="loading hidden" id="loading">Analyzing website behavior... 🔍</div>
+            <div class="trust-meter">
+                <div class="meter-circle">
+                    <span id="score">—</span>
+                </div>
+                <div class="risk-profile" id="risk-profile">Enter a URL to begin</div>
+            </div>
+        </section>
+
+        <!-- Analysis Section -->
+        <section id="analysis" class="hidden">
+            <h1>Intelligence Analysis</h1>
+            <div class="glass-card">
+                <h2>Dynamic Trust Score Breakdown</h2>
+                <div class="progress-bar"><div class="progress-fill" id="content-bar">Content Authenticity: 0%</div></div>
+                <div class="progress-bar"><div class="progress-fill" id="domain-bar">URL & Domain Intelligence: 0%</div></div>
+                <div class="progress-bar"><div class="progress-fill" id="visual-bar">Visual/UI Consistency: 0%</div></div>
+                <div class="progress-bar"><div class="progress-fill" id="behavior-bar">Behavioral Fingerprint: 0%</div></div>
+                <div class="progress-bar"><div class="progress-fill" id="user-bar">User Behavior Signals: 0%</div></div>
+            </div>
+        </section>
+
+        <!-- Explainable AI Section -->
+        <section id="explainable" class="hidden">
+            <h1>Explainable AI – Why This Site is Risky</h1>
+            <div class="glass-card">
+                <canvas id="feature-chart"></canvas>
+                <h3 style="margin-top:1rem;">Key Risk Factors</h3>
+                <p id="reasoning">Analysis will appear here after scanning.</p>
+            </div>
+        </section>
+
+        <!-- Timeline Section -->
+        <section id="timeline" class="hidden">
+            <h1>Website Behavior Timeline</h1>
+            <div class="glass-card">
+                <ul id="timeline-events">
+                    <!-- Filled by JS -->
+                </ul>
+            </div>
+        </section>
+
+        <!-- Extension Section -->
+        <section id="extension" class="hidden">
+            <h1>Browser Extension (Coming Soon)</h1>
+            <div class="glass-card">
+                <p>Real-time trust popups • Risky element highlighting • Instant warnings</p>
+                <p style="margin-top:1rem; font-style:italic;">Live protection while browsing – no more falling for scams.</p>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="hidden">
+            <h1>About FWIP</h1>
+            <div class="glass-card">
+                <p>This is a next-generation cybersecurity demo that goes <strong>beyond simple URL checking</strong>.</p>
+                <p>It analyzes <strong>website behavior patterns</strong>: load sequences, redirects, JS execution, popups, urgency triggers, and form flows to generate a Dynamic Trust Score and Risk Personality Profile.</p>
+                <p>Future scope: Real ML models, phishing datasets, full browser extension integration.</p>
+                <p style="margin-top:1rem; font-weight:bold;">Built as a single-file, installable PWA – futuristic UI with glassmorphism, neon gradients, and smooth animations.</p>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Simulated scan data
+        let scanResult = {
+            score: 0,
+            profile: '',
+            factors: { content:0, domain:0, visual:0, behavior:0, user:0 },
+            timeline: [],
+            reasoning: ''
+        };
+
+        // Navigation
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+                document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+                const target = link.getAttribute('href').substring(1);
+                document.getElementById(target).classList.remove('hidden');
+                link.classList.add('active');
+            });
+        });
+
+        function scanWebsite() {
+            const url = document.getElementById('url-input').value.trim();
+            if (!url) return alert('Please enter a URL');
+
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('home').scrollIntoView();
+
+            setTimeout(() => {
+                // Simulated advanced analysis
+                const isSuspicious = url.includes('login') || url.includes('free') || Math.random() > 0.5;
+                scanResult.score = isSuspicious ? Math.floor(Math.random() * 60) + 10 : Math.floor(Math.random() * 40) + 60;
+
+                scanResult.profile = scanResult.score > 80 ? 'Legitimate' :
+                                     scanResult.score > 50 ? 'Phishing-Style' :
+                                     scanResult.score > 20 ? 'Scam-Style' : 'High-Risk Automation-Driven';
+
+                // Factor scores (simulated)
+                scanResult.factors.content = Math.random() * 100;
+                scanResult.factors.domain = url.length > 50 || url.includes('-') ? 30 : 85;
+                scanResult.factors.visual = Math.random() * 100;
+                scanResult.factors.behavior = isSuspicious ? 20 + Math.random()*30 : 70 + Math.random()*30;
+                scanResult.factors.user = Math.random() * 100;
+
+                // Timeline
+                scanResult.timeline = [
+                    'Page load initiated',
+                    'Multiple redirects detected',
+                    'Aggressive JavaScript execution',
+                    'Urgency popup triggered after 3s',
+                    'Form submission without HTTPS validation',
+                    'Behavioral fingerprint classified as high-risk'
+                ];
+
+                scanResult.reasoning = `This site exhibits ${scanResult.profile.toLowerCase()} patterns due to rapid redirects, urgency triggers, and suspicious domain characteristics.`;
+
+                updateUI();
+                document.getElementById('loading').classList.add('hidden');
+            }, 2500);
+        }
+
+        function updateUI() {
+            // Home
+            document.getElementById('score').textContent = scanResult.score;
+            document.getElementById('risk-profile').textContent = `Risk Profile: ${scanResult.profile}`;
+            const deg = (scanResult.score / 100) * 360;
+            document.querySelector('.meter-circle').style.background = `conic-gradient(var(--green) ${deg}deg, var(--red) 0deg)`;
+
+            // Analysis
+            document.getElementById('content-bar').style.width = `${scanResult.factors.content}%`;
+            document.getElementById('content-bar').textContent = `Content Authenticity: ${scanResult.factors.content.toFixed(0)}%`;
+            document.getElementById('domain-bar').style.width = `${scanResult.factors.domain}%`;
+            document.getElementById('domain-bar').textContent = `URL & Domain Intelligence: ${scanResult.factors.domain.toFixed(0)}%`;
+            document.getElementById('visual-bar').style.width = `${scanResult.factors.visual}%`;
+            document.getElementById('visual-bar').textContent = `Visual/UI Consistency: ${scanResult.factors.visual.toFixed(0)}%`;
+            document.getElementById('behavior-bar').style.width = `${scanResult.factors.behavior}%`;
+            document.getElementById('behavior-bar').textContent = `Behavioral Fingerprint: ${scanResult.factors.behavior.toFixed(0)}%`;
+            document.getElementById('user-bar').style.width = `${scanResult.factors.user}%`;
+            document.getElementById('user-bar').textContent = `User Behavior Signals: ${scanResult.factors.user.toFixed(0)}%`;
+
+            // Explainable AI Chart
+            if (window.myChart) window.myChart.destroy();
+            const ctx = document.getElementById('feature-chart').getContext('2d');
+            window.myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Content', 'Domain', 'Visual', 'Behavior', 'User Signals'],
+                    datasets: [{
+                        label: 'Trust Contribution',
+                        data: Object.values(scanResult.factors),
+                        backgroundColor: 'rgba(0, 255, 255, 0.6)',
+                        borderColor: '#00ffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: true, max: 100 } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+            document.getElementById('reasoning').textContent = scanResult.reasoning;
+
+            // Timeline
+            const timelineList = document.getElementById('timeline-events');
+            timelineList.innerHTML = '';
+            scanResult.timeline.forEach(event => {
+                const li = document.createElement('li');
+                li.textContent = event;
+                timelineList.appendChild(li);
+            });
+        }
+
+        // PWA Install Prompt (optional)
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.prompt();
+        });
+    </script>
+</body>
+</html>
